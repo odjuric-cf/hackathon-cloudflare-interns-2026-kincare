@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
+import { requireCarerAccess } from '../auth';
 
 const carecircles = new Hono<{ Bindings: Bindings }>();
 
@@ -10,6 +11,7 @@ carecircles.get('/', async (c) => {
 
 carecircles.get('/carer/:carerId', async (c) => {
   const carerId = Number(c.req.param('carerId'));
+  await requireCarerAccess(c, carerId);
   const { results } = await c.env.DB
     .prepare(
       `SELECT cc.*, a.name as patient_name, a.email as patient_email

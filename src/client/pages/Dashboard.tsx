@@ -17,12 +17,12 @@ import {
   Chip,
   Grid,
   Stack,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../context/AuthContext';
 
 interface LatestHealthLog {
   symptom: string;
@@ -65,18 +65,23 @@ interface Analytics {
 }
 
 export default function Dashboard() {
+  const { actor } = useAuth();
   const [data, setData] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
-  const theme = useTheme();
 
   useEffect(() => {
+    if (!actor) {
+      setLoading(false);
+      return;
+    }
     api
-      .getCarerAnalytics(1)
+      .getCarerAnalytics(actor.id)
       .then((res) => setData(res as Analytics))
       .finally(() => setLoading(false));
-  }, []);
+  }, [actor]);
 
   if (loading) return <Typography>Loading care circle...</Typography>;
+  if (!actor) return <Typography>Please log in to view the dashboard.</Typography>;
   if (!data) return <Typography>Failed to load analytics.</Typography>;
 
   const { carees, aggregates, alerts } = data;
@@ -117,7 +122,7 @@ export default function Dashboard() {
   return (
     <Box>
       <Typography variant="h1" gutterBottom>
-        Good morning, Sarah
+        Good morning, {actor.name}
       </Typography>
       <Typography variant="body1" color="text.secondary" gutterBottom>
         Here are the people in your care circle.
