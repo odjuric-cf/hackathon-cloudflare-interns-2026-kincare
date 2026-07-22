@@ -1,0 +1,49 @@
+src/client/pages/PatientView.tsx
+  s_2cc04eeb4d8556::t_448f4fd71940ce 2-9,24,27,30-31,64-97,127-132,145,158-161,163-215,221-222,228-229,234-236,238-260,262-295,297-329,331
+  s_2cc04eeb4d8556::t_02d28f7fa50ba7 1
+src/server/pdf.test.ts
+  s_2cc04eeb4d8556::t_f99f5700c41cb4 1-26
+src/server/pdf.ts
+  s_2cc04eeb4d8556::t_22361a1b21edf9 1-129
+src/client/api.ts
+  s_2cc04eeb4d8556::t_7ba4b67e0840e6 84-92
+src/client/components/Layout.tsx
+  s_2cc04eeb4d8556::t_3645856be22b99 26-28,34-35,38-39,42-43,51,53,57,60-61,68
+src/server/routes/health.smoke.test.ts
+  s_2cc04eeb4d8556::t_111337d17090c5 2-3,5-17,20-23,27-40
+  s_2cc04eeb4d8556::t_f3de2e5ecb980f 1,4,18-19,24-26,41-42
+src/server/index.tsx
+  s_2cc04eeb4d8556::t_c10b2bd52dc876 96-101
+src/client/theme.ts
+  s_2cc04eeb4d8556::t_ee5e50d0c82172 1,3-20,22-84,87-91
+src/server/routes/exports.ts
+  s_2cc04eeb4d8556::t_098c49fa766631 78
+  s_2cc04eeb4d8556::t_e53c7c1e22dec1 5,12,37-53,56-57,60-76,79-103,112-125
+  s_2cc04eeb4d8556::t_a7e753d0c8c2e2 126-127
+src/client/pages/ExportPage.tsx
+  s_2cc04eeb4d8556::t_b001be24817153 22,24,32-35,37-49,93-97
+vitest.config.ts
+  s_2cc04eeb4d8556::t_610adb13884b85 1,3,5-6
+  s_2cc04eeb4d8556::t_1fdd619dc21d42 2,4,7-8
+package.json
+  s_2cc04eeb4d8556::t_a4194cc31f05bf 16-18
+  s_2cc04eeb4d8556::t_4e4e5fa64b710c 27,41
+pnpm-lock.yaml
+  s_2cc04eeb4d8556::t_52cc8025afeb37 29-31,66-68,716-721,842-844,860-868,894-926,951-954,1005-1007,1021-1027,1178-1180,1202-1208,1230-1232,1325-1327,1336-1341,1353-1359,1364-1370,1435-1480,2077-2084,2156-2157,2184-2192,2221-2263,2286-2287,2329-2330,2364-2369,2473-2476,2497-2500,2520-2526,2650-2651,2656-2659,2666-2669,2675-2678,2707-2736
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "1ba5774d5d518b91b1cb13661a385005c7816762",
+  "prompts": {},
+  "sessions": {
+    "s_2cc04eeb4d8556": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_074f77b52ffeE8AAWYYWVJb35D",
+        "model": "grok-4.5"
+      },
+      "human_author": "oscardjuric <odjuric@cloudflare.com>"
+    }
+  }
+}
