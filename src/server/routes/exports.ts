@@ -1,11 +1,13 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
 import { summarizeHealth } from '../ai';
+import { requirePatientAccess } from '../auth';
 
 const exportsRoute = new Hono<{ Bindings: Bindings }>();
 
 exportsRoute.post('/:patientId', async (c) => {
   const patientId = Number(c.req.param('patientId'));
+  await requirePatientAccess(c, patientId);
   const body = await c.req.json<{ format?: 'pdf' | 'json' }>();
   const format = body.format ?? 'json';
 

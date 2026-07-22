@@ -1,8 +1,23 @@
 const API_BASE = '';
 
+function getActorId(): number | null {
+  const stored = localStorage.getItem('kincare_actor');
+  if (!stored) return null;
+  try {
+    return (JSON.parse(stored) as { id: number }).id;
+  } catch {
+    return null;
+  }
+}
+
+function authHeaders(): HeadersInit {
+  const actorId = getActorId();
+  return actorId ? { 'X-Actor-Id': String(actorId) } : {};
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...authHeaders(), 'Content-Type': 'application/json', ...init?.headers },
     ...init
   });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -10,7 +25,10 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 async function fetchRaw(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`${API_BASE}${path}`, init);
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { ...authHeaders(), ...init?.headers },
+    ...init
+  });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res;
 }

@@ -11,6 +11,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../context/AuthContext';
 
 interface Caree {
   patient_id: number;
@@ -22,11 +23,13 @@ interface Caree {
 }
 
 export default function Dashboard() {
+  const { actor } = useAuth();
   const [carees, setCarees] = useState<Caree[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.getCareCircleForCarer(1).then(async (rows: unknown[]) => {
+    if (!actor) return;
+    api.getCareCircleForCarer(actor.id).then(async (rows: unknown[]) => {
       const enriched = await Promise.all(
         rows.map(async (r) => {
           const row = r as { patient_id: number; patient_name: string; patient_email: string; permission_level: string };
@@ -44,14 +47,14 @@ export default function Dashboard() {
       setCarees(enriched);
       setLoading(false);
     });
-  }, []);
+  }, [actor]);
 
   if (loading) return <Typography>Loading care circle...</Typography>;
 
   return (
     <Box>
       <Typography variant="h1" gutterBottom>
-        Good morning, Sarah
+        Good morning, {actor?.name ?? 'Sarah'}
       </Typography>
       <Typography variant="body1" color="text.secondary" gutterBottom>
         Here are the people in your care circle.
