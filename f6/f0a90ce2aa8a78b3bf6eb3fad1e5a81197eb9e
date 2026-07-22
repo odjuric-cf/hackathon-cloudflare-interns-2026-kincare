@@ -1,0 +1,60 @@
+src/server/routes/appointments.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,9,25
+src/server/routes/healthlogs.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,9,25,50,75
+src/server/routes/patients.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,9,25
+src/server/routes/emails.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 4,9,16,31
+src/client/api.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3-17,20,28-31
+src/server/routes/assistance.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 4,10
+src/server/auth.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 1-53
+src/server/routes/reminders.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,9,19,31-36
+src/server/routes/supermemory.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,9
+src/server/routes/carecircles.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,14
+src/server/routes/browser.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 4,15
+src/server/routes/actors.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 3,8,13
+seed/seed.sql
+  s_add08f3377fa9d::t_9ae3ce5221640d 1-44
+src/client/App.tsx
+  s_add08f3377fa9d::t_9ae3ce5221640d 2,4,6,14-95,101-105
+src/client/pages/Dashboard.tsx
+  s_add08f3377fa9d::t_548c4d2417b0ac 20,73-76,78,84,125
+  s_add08f3377fa9d::t_9ae3ce5221640d 25,68,81
+scripts/demo-reset.js
+  s_add08f3377fa9d::t_9ae3ce5221640d 1-39
+src/server/routes/exports.ts
+  s_add08f3377fa9d::t_9ae3ce5221640d 4,10
+src/client/components/Layout.tsx
+  s_add08f3377fa9d::t_9ae3ce5221640d 1,10-11,14-23,31-64
+src/client/context/AuthContext.tsx
+  s_add08f3377fa9d::t_9ae3ce5221640d 1-54
+package.json
+  s_add08f3377fa9d::t_9ae3ce5221640d 10-12
+src/client/pages/LoginPage.tsx
+  s_add08f3377fa9d::t_9ae3ce5221640d 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "f6f0a90ce2aa8a78b3bf6eb3fad1e5a81197eb9e",
+  "prompts": {},
+  "sessions": {
+    "s_add08f3377fa9d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_07515651bffeSf6mzkw8A6gTCV",
+        "model": "@cf/moonshotai/kimi-k2.7-code"
+      },
+      "human_author": "oscardjuric <odjuric@cloudflare.com>"
+    }
+  }
+}
