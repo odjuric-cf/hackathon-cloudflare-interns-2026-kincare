@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
+import { requireActor, requirePatientAccess } from '../auth';
 
 const healthlogs = new Hono<{ Bindings: Bindings }>();
 
 healthlogs.get('/patient/:patientId', async (c) => {
   const patientId = Number(c.req.param('patientId'));
+  await requirePatientAccess(c, patientId);
   const { results } = await c.env.DB
     .prepare('SELECT * FROM health_logs WHERE patient_id = ? ORDER BY recorded_at DESC')
     .bind(patientId)
@@ -20,6 +22,7 @@ healthlogs.post('/', async (c) => {
     notes?: string;
     recording_key?: string;
   }>();
+  await requirePatientAccess(c, body.patient_id);
   const { success } = await c.env.DB
     .prepare(
       'INSERT INTO health_logs (patient_id, symptom, severity, notes, recording_key) VALUES (?, ?, ?, ?, ?)'
@@ -44,6 +47,7 @@ healthlogs.post('/recording', async (c) => {
   if (Number.isNaN(patientId)) {
     return c.json({ error: 'patientId must be a number' }, 400);
   }
+  await requirePatientAccess(c, patientId);
 
   const blob = await c.req.blob();
   if (blob.size === 0) {
@@ -68,6 +72,7 @@ healthlogs.post('/recording', async (c) => {
 });
 
 healthlogs.get('/recording', async (c) => {
+  await requireActor(c);
   const key = c.req.query('key');
   if (!key) {
     return c.json({ error: 'key query parameter is required' }, 400);
