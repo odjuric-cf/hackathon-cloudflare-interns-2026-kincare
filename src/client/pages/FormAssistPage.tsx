@@ -1,9 +1,11 @@
 import { AutoFixHigh } from '@mui/icons-material';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
+  CircularProgress,
   FormControl,
   Grid,
   InputLabel,
@@ -23,15 +25,23 @@ export default function FormAssistPage() {
   const [transcript, setTranscript] = useState('');
   const [output, setOutput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const res = (await api.assistForm({ patient_id: id, form_name: formName, transcript })) as {
-      output: string;
-    };
-    setOutput(res.output);
-    setLoading(false);
+    setError(null);
+    setOutput('');
+    try {
+      const res = (await api.assistForm({ patient_id: id, form_name: formName, transcript })) as {
+        output: string;
+      };
+      setOutput(res.output);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -47,6 +57,7 @@ export default function FormAssistPage() {
           <Card>
             <CardContent>
               <Box component="form" onSubmit={submit} display="flex" flexDirection="column" gap={3}>
+                {error && <Alert severity="error">{error}</Alert>}
                 <FormControl fullWidth>
                   <InputLabel id="form-label">Form</InputLabel>
                   <Select
@@ -75,7 +86,7 @@ export default function FormAssistPage() {
                   startIcon={<AutoFixHigh />}
                   disabled={loading}
                 >
-                  Generate form
+                  {loading ? <CircularProgress size={24} color="inherit" /> : 'Generate form'}
                 </Button>
               </Box>
             </CardContent>

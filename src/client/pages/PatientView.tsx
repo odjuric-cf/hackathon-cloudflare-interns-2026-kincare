@@ -1,11 +1,13 @@
 import { Assignment, Description, Email, History, MonitorHeart } from '@mui/icons-material';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
   Checkbox,
   Chip,
+  CircularProgress,
   Grid,
   List,
   ListItem,
@@ -56,30 +58,51 @@ export default function PatientView() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [logs, setLogs] = useState<HealthLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoading(true);
+    setError(null);
     Promise.all([
       api.getProfile(id) as Promise<Profile>,
       api.getReminders(id) as Promise<Reminder[]>,
       api.getSupermemory(id) as Promise<Fact[]>,
       api.getHealthLogs(id) as Promise<HealthLog[]>
-    ]).then(([p, r, f, l]) => {
-      setProfile(p);
-      setReminders(r);
-      setFacts(f);
-      setLogs(l);
-      setLoading(false);
-    });
+    ])
+      .then(([p, r, f, l]) => {
+        setProfile(p);
+        setReminders(r);
+        setFacts(f);
+        setLogs(l);
+      })
+      .catch((err) => setError((err as Error).message))
+      .finally(() => setLoading(false));
   }, [id]);
 
   const toggleComplete = async (reminderId: number) => {
-    await api.completeReminder(reminderId);
-    setReminders((prev) =>
-      prev.map((r) => (r.id === reminderId ? { ...r, completed: true } : r))
-    );
+    try {
+      await api.completeReminder(reminderId);
+      setReminders((prev) => prev.map((r) => (r.id === reminderId ? { ...r, completed: true } : r)));
+    } catch (err) {
+      setError((err as Error).message);
+    }
   };
 
-  if (loading || !profile) return <Typography>Loading patient...</Typography>;
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" py={8}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <Box>
+        <Alert severity="error">{error || 'Patient not found'}</Alert>
+      </Box>
+    );
+  }
 
   return (
     <Box>
