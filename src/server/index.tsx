@@ -1,0 +1,62 @@
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import type { Bindings } from './db';
+import actors from './routes/actors';
+import carecircles from './routes/carecircles';
+import patients from './routes/patients';
+import reminders from './routes/reminders';
+import appointments from './routes/appointments';
+import healthlogs from './routes/healthlogs';
+import emails from './routes/emails';
+import supermemory from './routes/supermemory';
+import assistance from './routes/assistance';
+import browser from './routes/browser';
+import exportsRoute from './routes/exports';
+
+const app = new Hono<{ Bindings: Bindings }>();
+
+app.use('*', cors());
+
+app.route('/api/actors', actors);
+app.route('/api/carecircles', carecircles);
+app.route('/api/patients', patients);
+app.route('/api/reminders', reminders);
+app.route('/api/appointments', appointments);
+app.route('/api/healthlogs', healthlogs);
+app.route('/api/emails', emails);
+app.route('/api/supermemory', supermemory);
+app.route('/api/assistance', assistance);
+app.route('/api/browser', browser);
+app.route('/api/exports', exportsRoute);
+
+app.get('/api/health', (c) => c.json({ ok: true }));
+
+// In production, the worker serves the built React SPA through the ASSETS binding.
+// In development, Vite handles the client; this route is a fallback.
+app.get('*', async (c) => {
+  const url = new URL(c.req.url);
+  if (url.pathname.startsWith('/api/')) {
+    return c.notFound();
+  }
+
+  if (c.env.ASSETS) {
+    const asset = await c.env.ASSETS.fetch(c.req.raw);
+    if (asset.status !== 404) return asset;
+  }
+
+  return c.html(`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KinCare</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/client/main.tsx"></script>
+  </body>
+</html>`);
+});
+
+export default app;

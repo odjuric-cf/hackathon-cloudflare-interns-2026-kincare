@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kincare",
+  "account_id": "99b9e0e66e0822d7d7023929f1810e91",
+  "compatibility_date": "2025-08-03",
+  "main": "./src/server/index.tsx",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kincare-db",
+      "database_id": "<your-database-id>"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "RECORDINGS",
+      "bucket_name": "kincare-recordings"
+    },
+    {
+      "binding": "EXPORTS",
+      "bucket_name": "kincare-exports"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "ENVIRONMENT": "development"
+  }
+}
+
