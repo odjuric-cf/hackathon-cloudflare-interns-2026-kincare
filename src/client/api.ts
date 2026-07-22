@@ -9,6 +9,12 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+async function fetchRaw(path: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(`${API_BASE}${path}`, init);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res;
+}
+
 export const api = {
   getActors: () => fetchJson<unknown[]>('/api/actors'),
   getActor: (id: number) => fetchJson<unknown>(`/api/actors/${id}`),
@@ -28,6 +34,13 @@ export const api = {
     fetchJson<unknown[]>(`/api/healthlogs/patient/${patientId}`),
   createHealthLog: (body: unknown) =>
     fetchJson('/api/healthlogs', { method: 'POST', body: JSON.stringify(body) }),
+  uploadRecording: (patientId: number, blob: Blob) =>
+    fetchJson<{ key: string }>(`/api/healthlogs/recording?patientId=${patientId}`, {
+      method: 'POST',
+      body: blob,
+      headers: { 'Content-Type': blob.type || 'audio/webm' }
+    }),
+  getRecordingUrl: (key: string) => `/api/healthlogs/recording?key=${encodeURIComponent(key)}`,
   getEmails: (patientId: number) =>
     fetchJson<unknown[]>(`/api/emails/patient/${patientId}`),
   sendInboundEmail: (body: unknown) =>
