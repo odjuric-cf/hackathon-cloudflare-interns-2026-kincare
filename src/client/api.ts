@@ -1,12 +1,36 @@
 const API_BASE = '';
 
+function getActorId(): number | null {
+  const stored = localStorage.getItem('kincare_actor');
+  if (!stored) return null;
+  try {
+    return (JSON.parse(stored) as { id: number }).id;
+  } catch {
+    return null;
+  }
+}
+
+function authHeaders(): HeadersInit {
+  const actorId = getActorId();
+  return actorId ? { 'X-Actor-Id': String(actorId) } : {};
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...authHeaders(), 'Content-Type': 'application/json', ...init?.headers },
     ...init
   });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json() as Promise<T>;
+}
+
+async function fetchRaw(path: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { ...authHeaders(), ...init?.headers },
+    ...init
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res;
 }
 
 export const api = {
@@ -14,6 +38,8 @@ export const api = {
   getActor: (id: number) => fetchJson<unknown>(`/api/actors/${id}`),
   getCareCircleForCarer: (carerId: number) =>
     fetchJson<unknown[]>(`/api/carecircles/carer/${carerId}`),
+  getCarerAnalytics: (carerId: number) =>
+    fetchJson<unknown>(`/api/carecircles/carer/${carerId}/analytics`),
   getProfile: (patientId: number) =>
     fetchJson<unknown>(`/api/patients/${patientId}/profile`),
   getFingerprint: (patientId: number) =>
@@ -28,6 +54,13 @@ export const api = {
     fetchJson<unknown[]>(`/api/healthlogs/patient/${patientId}`),
   createHealthLog: (body: unknown) =>
     fetchJson('/api/healthlogs', { method: 'POST', body: JSON.stringify(body) }),
+  uploadRecording: (patientId: number, blob: Blob) =>
+    fetchJson<{ key: string }>(`/api/healthlogs/recording?patientId=${patientId}`, {
+      method: 'POST',
+      body: blob,
+      headers: { 'Content-Type': blob.type || 'audio/webm' }
+    }),
+  getRecordingUrl: (key: string) => `/api/healthlogs/recording?key=${encodeURIComponent(key)}`,
   getEmails: (patientId: number) =>
     fetchJson<unknown[]>(`/api/emails/patient/${patientId}`),
   sendInboundEmail: (body: unknown) =>

@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
+import { requirePatientAccess } from '../auth';
 
 const patients = new Hono<{ Bindings: Bindings }>();
 
 patients.get('/:id/profile', async (c) => {
   const id = Number(c.req.param('id'));
+  await requirePatientAccess(c, id);
   const row = await c.env.DB
     .prepare(
       `SELECT p.*, a.name, a.email
@@ -20,6 +22,7 @@ patients.get('/:id/profile', async (c) => {
 
 patients.get('/:id/fingerprint', async (c) => {
   const id = Number(c.req.param('id'));
+  await requirePatientAccess(c, id);
   const reminders = await c.env.DB
     .prepare('SELECT COUNT(*) as count FROM reminders WHERE patient_id = ?')
     .bind(id)

@@ -1,16 +1,19 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
-import { analyzeEmail } from '../ai/mock';
+import { analyzeEmail } from '../ai';
+import { requireActor, requirePatientAccess } from '../auth';
 
 const emails = new Hono<{ Bindings: Bindings }>();
 
 emails.get('/', async (c) => {
+  await requireActor(c);
   const { results } = await c.env.DB.prepare('SELECT * FROM emails ORDER BY received_at DESC').all();
   return c.json(results);
 });
 
 emails.get('/patient/:patientId', async (c) => {
   const patientId = Number(c.req.param('patientId'));
+  await requirePatientAccess(c, patientId);
   const { results } = await c.env.DB
     .prepare('SELECT * FROM emails WHERE patient_id = ? ORDER BY received_at DESC')
     .bind(patientId)
@@ -25,6 +28,7 @@ emails.post('/inbound', async (c) => {
     subject: string;
     body: string;
   }>();
+  await requirePatientAccess(c, body.patient_id);
 
   const analysis = await analyzeEmail(c.env, body, body.patient_id);
 

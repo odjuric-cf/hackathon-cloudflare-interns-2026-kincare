@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
 import { runBrowserAutomation } from '../browser/mock';
+import { requirePatientAccess } from '../auth';
 
 const browser = new Hono<{ Bindings: Bindings }>();
 
@@ -11,6 +12,7 @@ browser.post('/run', async (c) => {
     appointment_title: string;
     scheduled_at: string;
   }>();
+  await requirePatientAccess(c, body.patient_id);
 
   const result = await runBrowserAutomation(c.env, {
     url: body.url,

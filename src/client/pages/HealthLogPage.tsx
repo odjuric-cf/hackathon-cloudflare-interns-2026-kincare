@@ -1,3 +1,4 @@
+import { Delete, Mic, Stop } from '@mui/icons-material';
 import { Save } from '@mui/icons-material';
 import {
   Box,
@@ -12,7 +13,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
 
@@ -21,6 +22,7 @@ interface Log {
   symptom: string;
   severity: number;
   notes: string;
+  recording_key?: string;
   recorded_at: string;
 }
 
@@ -31,18 +33,97 @@ export default function HealthLogPage() {
   const [symptom, setSymptom] = useState('');
   const [severity, setSeverity] = useState<number>(5);
   const [notes, setNotes] = useState('');
+  const [recording, setRecording] = useState(false);
+  const [recorder, setRecorder] = useState<MediaRecorder | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const chunksRef = useRef<BlobPart[]>([]);
 
   useEffect(() => {
     api.getHealthLogs(id).then((res) => setLogs(res as Log[]));
   }, [id]);
 
+  const loadLogs = () => {
+    api.getHealthLogs(id).then((res) => setLogs(res as Log[]));
+  };
+
+  const startRecording = async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    let mime = 'audio/webm';
+    if (!MediaRecorder.isTypeSupported(mime)) {
+      mime = 'audio/mp4';
+      if (!MediaRecorder.isTypeSupported(mime)) {
+        mime = '';
+      }
+    }
+
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    chunksRef.current = [];
+
+    mr.ondataavailable = (e) => {
+      if (e.data.size > 0) chunksRef.current.push(e.data);
+    };
+
+    mr.onstop = () => {
+      const blob = new Blob(chunksRef.current, { type: mr.mimeType || mime || 'audio/webm' });
+      setAudioBlob(blob);
+      setAudioUrl(URL.createObjectURL(blob));
+      stream.getTracks().forEach((t) => t.stop());
+      chunksRef.current = [];
+    };
+
+    mr.onerror = () => {
+      setRecording(false);
+      stream.getTracks().forEach((t) => t.stop());
+    };
+
+    mr.start();
+    setRecorder(mr);
+    setRecording(true);
+  };
+
+  const stopRecording = () => {
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop();
+    }
+    setRecording(false);
+    setRecorder(null);
+  };
+
+  const clearRecording = () => {
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    setAudioUrl(null);
+    setAudioBlob(null);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await api.createHealthLog({ patient_id: id, symptom, severity, notes });
-    setSymptom('');
-    setNotes('');
-    setSeverity(5);
-    api.getHealthLogs(id).then((res) => setLogs(res as Log[]));
+    setSubmitting(true);
+
+    try {
+      let recordingKey: string | undefined;
+      if (audioBlob) {
+        const { key } = await api.uploadRecording(id, audioBlob);
+        recordingKey = key;
+      }
+
+      await api.createHealthLog({
+        patient_id: id,
+        symptom,
+        severity,
+        notes,
+        recording_key: recordingKey
+      });
+
+      setSymptom('');
+      setNotes('');
+      setSeverity(5);
+      clearRecording();
+      loadLogs();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -87,8 +168,38 @@ export default function HealthLogPage() {
                   rows={3}
                   fullWidth
                 />
-                <Button type="submit" variant="contained" startIcon={<Save />}>
-                  Save log
+
+                <Box>
+                  <Typography variant="body2" gutterBottom>
+                    Voice note
+                  </Typography>
+                  {!recording && !audioUrl && (
+                    <Button variant="outlined" startIcon={<Mic />} onClick={startRecording}>
+                      Record
+                    </Button>
+                  )}
+                  {recording && (
+                    <Button variant="contained" color="error" startIcon={<Stop />} onClick={stopRecording}>
+                      Stop recording
+                    </Button>
+                  )}
+                  {audioUrl && (
+                    <Box display="flex" alignItems="center" gap={2}>
+                      <audio src={audioUrl} controls />
+                      <Button variant="outlined" size="small" startIcon={<Delete />} onClick={clearRecording}>
+                        Clear
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  startIcon={<Save />}
+                  disabled={submitting || !symptom}
+                >
+                  {submitting ? 'Saving...' : 'Save log'}
                 </Button>
               </Box>
             </CardContent>
@@ -105,7 +216,16 @@ export default function HealthLogPage() {
                   <ListItem key={log.id} divider>
                     <ListItemText
                       primary={`${log.symptom} (severity ${log.severity}/10)`}
-                      secondary={`${log.notes} — ${new Date(log.recorded_at).toLocaleString()}`}
+                      secondary={
+                        <>
+                          {log.notes} — {new Date(log.recorded_at).toLocaleString()}
+                          {log.recording_key && (
+                            <Box component="span" display="block" mt={1}>
+                              <audio src={api.getRecordingUrl(log.recording_key)} controls />
+                            </Box>
+                          )}
+                        </>
+                      }
                     />
                   </ListItem>
                 ))}

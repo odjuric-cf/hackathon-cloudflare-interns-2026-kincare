@@ -1,11 +1,13 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
-import { assistForm } from '../ai/mock';
+import { assistForm } from '../ai';
+import { requirePatientAccess } from '../auth';
 
 const assistance = new Hono<{ Bindings: Bindings }>();
 
 assistance.post('/', async (c) => {
   const body = await c.req.json<{ patient_id: number; form_name: string; transcript?: string }>();
+  await requirePatientAccess(c, body.patient_id);
 
   const facts = await c.env.DB
     .prepare('SELECT fact_value FROM supermemory_facts WHERE patient_id = ?')
@@ -15,7 +17,8 @@ assistance.post('/', async (c) => {
   const generated = await assistForm(
     c.env,
     (facts.results ?? []).map((f) => f.fact_value),
-    body.form_name
+    body.form_name,
+    body.transcript
   );
 
   await c.env.DB
