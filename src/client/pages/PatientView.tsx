@@ -1,4 +1,4 @@
-import { Assignment, Description, Email, MonitorHeart } from '@mui/icons-material';
+import { Assignment, Description, Email, History, MonitorHeart } from '@mui/icons-material';
 import {
   Box,
   Button,
@@ -39,23 +39,35 @@ interface Profile {
   tier: string;
 }
 
+interface HealthLog {
+  id: number;
+  symptom: string;
+  severity: number;
+  notes: string;
+  recording_key?: string;
+  recorded_at: string;
+}
+
 export default function PatientView() {
   const { patientId } = useParams<{ patientId: string }>();
   const id = Number(patientId);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [facts, setFacts] = useState<Fact[]>([]);
+  const [logs, setLogs] = useState<HealthLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       api.getProfile(id) as Promise<Profile>,
       api.getReminders(id) as Promise<Reminder[]>,
-      api.getSupermemory(id) as Promise<Fact[]>
-    ]).then(([p, r, f]) => {
+      api.getSupermemory(id) as Promise<Fact[]>,
+      api.getHealthLogs(id) as Promise<HealthLog[]>
+    ]).then(([p, r, f, l]) => {
       setProfile(p);
       setReminders(r);
       setFacts(f);
+      setLogs(l);
       setLoading(false);
     });
   }, [id]);
@@ -119,6 +131,36 @@ export default function PatientView() {
                 {facts.slice(0, 5).map((f) => (
                   <ListItem key={f.id}>
                     <ListItemText primary={f.fact_value} secondary={f.fact_type} />
+                  </ListItem>
+                ))}
+              </List>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Box display="flex" alignItems="center" gap={1} mb={2}>
+                <History color="primary" />
+                <Typography variant="h6">Health logs</Typography>
+              </Box>
+              <List dense>
+                {logs.slice(0, 5).map((log) => (
+                  <ListItem key={log.id} divider>
+                    <ListItemText
+                      primary={`${log.symptom} (severity ${log.severity}/10)`}
+                      secondary={
+                        <>
+                          {log.notes} — {new Date(log.recorded_at).toLocaleString()}
+                          {log.recording_key && (
+                            <Box component="span" display="block" mt={1}>
+                              <audio src={api.getRecordingUrl(log.recording_key)} controls />
+                            </Box>
+                          )}
+                        </>
+                      }
+                    />
                   </ListItem>
                 ))}
               </List>
