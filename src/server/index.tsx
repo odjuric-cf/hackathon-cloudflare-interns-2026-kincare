@@ -93,4 +93,9 @@ async function handleEmail(message: ForwardableEmailMessage, env: Bindings) {
   }
 }
 
-export default { fetch: app.fetch, email: handleEmail } satisfies ExportedHandler<Bindings>;
+const worker = {
+  fetch: app.fetch,
+  email: handleEmail
+};
+
+export default worker;
