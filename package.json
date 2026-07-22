@@ -6,9 +6,13 @@
     "build": "vite build",
     "preview": "$npm_execpath run build && vite preview",
     "deploy": "$npm_execpath run build && wrangler deploy",
+    "deploy:prod": "$npm_execpath run build && wrangler deploy --env production",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "db:create": "wrangler d1 create kincare-db",
     "db:migrate": "wrangler d1 migrations apply kincare-db",
+    "db:migrate:remote": "wrangler d1 migrations apply kincare-db --remote",
     "db:seed": "wrangler d1 execute kincare-db --local --file=seed/seed.sql -y",
+    "r2:create": "wrangler r2 bucket create kincare-recordings && wrangler r2 bucket create kincare-exports",
     "demo:reset": "node scripts/demo-reset.js"
   },
   "dependencies": {
