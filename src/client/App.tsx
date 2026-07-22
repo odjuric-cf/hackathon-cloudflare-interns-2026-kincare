@@ -22,7 +22,7 @@ function CarerRoute({ children }: { children: React.ReactNode }) {
   const { actor, loading } = useAuth();
   if (loading) return null;
   if (!actor) return <Navigate to="/login" replace />;
-  if (actor.role !== 'carer') return <Navigate to={`/patient/${actor.id}`} replace />;
+  if (actor.role !== 'carer' && actor.role !== 'clinician') return <Navigate to={`/patient/${actor.id}`} replace />;
   return children;
 }
 

@@ -43,34 +43,64 @@ interface CareeAnalytics extends AnalyticsRow {
 
 carecircles.get('/carer/:carerId/analytics', async (c) => {
   const carerId = Number(c.req.param('carerId'));
-  const { results } = await c.env.DB
-    .prepare(
-      `SELECT
-        a.id AS patient_id,
-        a.name AS patient_name,
-        a.email AS patient_email,
-        cc.permission_level,
-        pp.fingerprint_summary,
-        (SELECT COUNT(*) FROM reminders r
-         WHERE r.patient_id = a.id AND r.completed = FALSE AND r.due_at >= datetime('now')) AS upcoming_reminders,
-        (SELECT COUNT(*) FROM reminders r
-         WHERE r.patient_id = a.id AND r.completed = FALSE AND r.due_at < datetime('now') AND r.due_at IS NOT NULL) AS overdue_reminders,
-        (SELECT COUNT(*) FROM health_logs h
-         WHERE h.patient_id = a.id AND h.recorded_at >= datetime('now', '-7 days')) AS recent_logs_count,
-        (SELECT COUNT(*) FROM emails e
-         WHERE e.patient_id = a.id AND e.suspicious = TRUE) AS suspicious_emails_count,
-        (SELECT json_object('symptom', symptom, 'severity', severity, 'recorded_at', recorded_at)
-         FROM health_logs h2
-         WHERE h2.patient_id = a.id
-         ORDER BY h2.recorded_at DESC
-         LIMIT 1) AS latest_health_log_json
-       FROM care_circles cc
-       JOIN actors a ON cc.patient_id = a.id
-       LEFT JOIN patient_profiles pp ON pp.actor_id = a.id
-       WHERE cc.carer_id = ?`
-    )
-    .bind(carerId)
-    .all();
+  const actor = await requireCarerAccess(c, carerId);
+  const isClinician = actor.role === 'clinician';
+
+  const { results } = isClinician
+    ? await c.env.DB
+        .prepare(
+          `SELECT
+            a.id AS patient_id,
+            a.name AS patient_name,
+            a.email AS patient_email,
+            'full' AS permission_level,
+            pp.fingerprint_summary,
+            (SELECT COUNT(*) FROM reminders r
+             WHERE r.patient_id = a.id AND r.completed = FALSE AND r.due_at >= datetime('now')) AS upcoming_reminders,
+            (SELECT COUNT(*) FROM reminders r
+             WHERE r.patient_id = a.id AND r.completed = FALSE AND r.due_at < datetime('now') AND r.due_at IS NOT NULL) AS overdue_reminders,
+            (SELECT COUNT(*) FROM health_logs h
+             WHERE h.patient_id = a.id AND h.recorded_at >= datetime('now', '-7 days')) AS recent_logs_count,
+            (SELECT COUNT(*) FROM emails e
+             WHERE e.patient_id = a.id AND e.suspicious = TRUE) AS suspicious_emails_count,
+            (SELECT json_object('symptom', symptom, 'severity', severity, 'recorded_at', recorded_at)
+             FROM health_logs h2
+             WHERE h2.patient_id = a.id
+             ORDER BY h2.recorded_at DESC
+             LIMIT 1) AS latest_health_log_json
+           FROM actors a
+           LEFT JOIN patient_profiles pp ON pp.actor_id = a.id
+           WHERE a.role = 'patient'`
+        )
+        .all()
+    : await c.env.DB
+        .prepare(
+          `SELECT
+            a.id AS patient_id,
+            a.name AS patient_name,
+            a.email AS patient_email,
+            cc.permission_level,
+            pp.fingerprint_summary,
+            (SELECT COUNT(*) FROM reminders r
+             WHERE r.patient_id = a.id AND r.completed = FALSE AND r.due_at >= datetime('now')) AS upcoming_reminders,
+            (SELECT COUNT(*) FROM reminders r
+             WHERE r.patient_id = a.id AND r.completed = FALSE AND r.due_at < datetime('now') AND r.due_at IS NOT NULL) AS overdue_reminders,
+            (SELECT COUNT(*) FROM health_logs h
+             WHERE h.patient_id = a.id AND h.recorded_at >= datetime('now', '-7 days')) AS recent_logs_count,
+            (SELECT COUNT(*) FROM emails e
+             WHERE e.patient_id = a.id AND e.suspicious = TRUE) AS suspicious_emails_count,
+            (SELECT json_object('symptom', symptom, 'severity', severity, 'recorded_at', recorded_at)
+             FROM health_logs h2
+             WHERE h2.patient_id = a.id
+             ORDER BY h2.recorded_at DESC
+             LIMIT 1) AS latest_health_log_json
+           FROM care_circles cc
+           JOIN actors a ON cc.patient_id = a.id
+           LEFT JOIN patient_profiles pp ON pp.actor_id = a.id
+           WHERE cc.carer_id = ?`
+        )
+        .bind(carerId)
+        .all();
 
   const carees = (results as unknown as AnalyticsRow[]).map((row) => {
     const latestRaw = row.latest_health_log_json;

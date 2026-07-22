@@ -31,8 +31,9 @@ export async function requirePatientAccess(
 ): Promise<Actor> {
   const actor = await requireActor(c);
   if (actor.id === patientId) return actor;
+  if (actor.role === 'clinician') return actor;
 
-  if (actor.role === 'carer' || actor.role === 'clinician') {
+  if (actor.role === 'carer') {
     const access = await c.env.DB
       .prepare('SELECT 1 FROM care_circles WHERE patient_id = ? AND carer_id = ?')
       .bind(patientId, actor.id)
@@ -48,6 +49,7 @@ export async function requireCarerAccess(
   carerId: number
 ): Promise<Actor> {
   const actor = await requireActor(c);
+  if (actor.role === 'clinician') return actor;
   if (actor.id === carerId && actor.role === 'carer') return actor;
   throw new HTTPException(403, { message: 'Forbidden' });
 }

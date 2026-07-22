@@ -35,14 +35,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (actor) {
-      if (actor.role === 'carer') navigate('/');
+      if (actor.role === 'carer' || actor.role === 'clinician') navigate('/');
       else navigate(`/patient/${actor.id}`);
     }
   }, [actor, navigate]);
 
   const handleSelect = (selected: Actor) => {
     login(selected);
-    if (selected.role === 'carer') navigate('/');
+    if (selected.role === 'carer' || selected.role === 'clinician') navigate('/');
     else navigate(`/patient/${selected.id}`);
   };
 
