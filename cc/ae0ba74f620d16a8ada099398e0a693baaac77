@@ -1,0 +1,41 @@
+src/server/index.tsx
+  s_2cc04eeb4d8556::t_174c0bb4c30e78 19,36
+src/client/pages/HealthLogPage.tsx
+  s_2cc04eeb4d8556::t_ccdedd550891b0 20,150
+src/client/pages/PatientView.tsx
+  s_2cc04eeb4d8556::t_ccdedd550891b0 32,166
+src/client/api.ts
+  s_2cc04eeb4d8556::t_afe8adf0affdb5 92-96
+src/client/pages/EmailDemo.tsx
+  s_2cc04eeb4d8556::t_ccdedd550891b0 23,96
+src/client/pages/FormAssistPage.tsx
+  s_2cc04eeb4d8556::t_ccdedd550891b0 20,50
+src/client/pages/ExportPage.tsx
+  s_2cc04eeb4d8556::t_ccdedd550891b0 18,60
+src/client/components/BackButton.tsx
+  s_2cc04eeb4d8556::t_3ede44a1d44a94 1-42
+src/client/components/Chatbot.tsx
+  s_2cc04eeb4d8556::t_01352d4f8f9db4 1-169
+src/server/ai/index.ts
+  s_2cc04eeb4d8556::t_b4666817cf6138 306-348
+src/client/components/Layout.tsx
+  s_2cc04eeb4d8556::t_23c9a319eea4f4 1,12,19,26-33,38-42,86
+src/server/routes/chat.ts
+  s_2cc04eeb4d8556::t_c4c74d62512b84 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "ccae0ba74f620d16a8ada099398e0a693baaac77",
+  "prompts": {},
+  "sessions": {
+    "s_2cc04eeb4d8556": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_074f77b52ffeE8AAWYYWVJb35D",
+        "model": "grok-4.5"
+      },
+      "human_author": "oscardjuric <odjuric@cloudflare.com>"
+    }
+  }
+}
