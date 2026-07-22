@@ -303,3 +303,46 @@ export async function summarizeHealth(
   const facts = profile.facts.length ? `- ${profile.facts.join('\n- ')}` : 'No stored facts.';
   return `Health summary for ${profile.name}\n\nKnown facts:\n${facts}\n\nRecent logs:\n${logs}\n\nPrepared by KinCare for clinician review.`;
 }
+
+export async function chatWithAssistant(
+  env: Bindings,
+  messages: { role: 'user' | 'assistant'; content: string }[],
+  context: string
+): Promise<string> {
+  const system = [
+    'You are KinCare Assistant, a helpful care companion for older adults and their carers.',
+    'Be warm, clear, and concise. Use plain language and short paragraphs.',
+    'You are not a doctor. Do not diagnose. Encourage professional medical help for urgent symptoms.',
+    'Use any provided patient context when answering.',
+    context ? `Context:\n${context}` : ''
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  if (isAiAvailable(env)) {
+    try {
+      const output: unknown = await env.AI.run(MODEL, {
+        messages: [{ role: 'system', content: system }, ...messages],
+        max_tokens: 512,
+        temperature: 0.4
+      });
+      const reply = extractResponse(output);
+      if (reply) return reply;
+    } catch (err) {
+      console.error('[ai] chat failed, falling back:', err);
+    }
+  }
+
+  const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const lower = lastUser.toLowerCase();
+  if (lower.includes('remind')) {
+    return 'I can help with reminders. Open the patient page to see today’s tasks, or ask your carer to add one from the dashboard.';
+  }
+  if (lower.includes('pain') || lower.includes('symptom')) {
+    return 'Sorry you are not feeling well. Please log the symptom in Health Log, and contact a clinician if it is severe or sudden.';
+  }
+  if (lower.includes('email') || lower.includes('phish')) {
+    return 'If an email looks urgent or asks for passwords or bank details, mark it as suspicious and show a carer before clicking any links.';
+  }
+  return `Thanks for your message. Workers AI is unavailable right now, so here is a quick tip: use the patient page for reminders and health logs, and Export if you need a summary for a clinician.\n\nYou asked: "${lastUser}"`;
+}

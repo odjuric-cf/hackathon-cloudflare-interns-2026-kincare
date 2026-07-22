@@ -16,6 +16,7 @@ import supermemory from './routes/supermemory';
 import assistance from './routes/assistance';
 import browser from './routes/browser';
 import exportsRoute from './routes/exports';
+import chat from './routes/chat';
 
 const app = new Hono<{ Bindings: Bindings }>();
 
@@ -32,6 +33,7 @@ app.route('/api/supermemory', supermemory);
 app.route('/api/assistance', assistance);
 app.route('/api/browser', browser);
 app.route('/api/exports', exportsRoute);
+app.route('/api/chat', chat);
 
 app.get('/api/health', (c) => c.json({ ok: true }));
 

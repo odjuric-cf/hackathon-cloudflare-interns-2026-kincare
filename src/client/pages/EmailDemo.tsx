@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import BackButton from '../components/BackButton';
 
 interface EmailRow {
   id: number;
@@ -92,6 +93,7 @@ export default function EmailDemo() {
 
   return (
     <Box>
+      <BackButton label="Back" />
       <Typography variant="h1" gutterBottom>
         Forward an email
       </Typography>

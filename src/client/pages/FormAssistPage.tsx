@@ -17,6 +17,7 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
+import BackButton from '../components/BackButton';
 
 export default function FormAssistPage() {
   const { patientId } = useParams<{ patientId: string }>();
@@ -46,6 +47,7 @@ export default function FormAssistPage() {
 
   return (
     <Box>
+      <BackButton label="Back" />
       <Typography variant="h1" gutterBottom>
         Form assistance
       </Typography>
