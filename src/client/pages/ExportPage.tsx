@@ -1,9 +1,11 @@
 import { Download } from '@mui/icons-material';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
+  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -20,12 +22,20 @@ export default function ExportPage() {
   const [format, setFormat] = useState<'pdf' | 'json'>('json');
   const [summary, setSummary] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
     setLoading(true);
-    const res = (await api.exportSummary(id, format)) as { summary: string; key: string };
-    setSummary(res.summary);
-    setLoading(false);
+    setError(null);
+    setSummary('');
+    try {
+      const res = (await api.exportSummary(id, format)) as { summary: string; key: string };
+      setSummary(res.summary);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -38,6 +48,11 @@ export default function ExportPage() {
       </Typography>
       <Card sx={{ mt: 3 }}>
         <CardContent>
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
           <Box display="flex" gap={2} alignItems="center" flexWrap="wrap" mb={3}>
             <FormControl sx={{ minWidth: 150 }}>
               <InputLabel id="format-label">Format</InputLabel>
@@ -51,8 +66,13 @@ export default function ExportPage() {
                 <MenuItem value="pdf">PDF</MenuItem>
               </Select>
             </FormControl>
-            <Button variant="contained" startIcon={<Download />} onClick={submit} disabled={loading}>
-              Generate
+            <Button
+              variant="contained"
+              startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Download />}
+              onClick={submit}
+              disabled={loading}
+            >
+              {loading ? 'Generating...' : 'Generate'}
             </Button>
           </Box>
           {summary && (

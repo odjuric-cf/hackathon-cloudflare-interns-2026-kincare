@@ -15,6 +15,7 @@ import {
   CardActionArea,
   CardContent,
   Chip,
+  CircularProgress,
   Grid,
   Stack,
   Typography
@@ -68,20 +69,32 @@ export default function Dashboard() {
   const { actor } = useAuth();
   const [data, setData] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!actor) {
       setLoading(false);
       return;
     }
+    setLoading(true);
+    setError(null);
     api
       .getCarerAnalytics(actor.id)
       .then((res) => setData(res as Analytics))
+      .catch((err) => setError((err as Error).message))
       .finally(() => setLoading(false));
   }, [actor]);
 
-  if (loading) return <Typography>Loading care circle...</Typography>;
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" py={8}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   if (!actor) return <Typography>Please log in to view the dashboard.</Typography>;
+  if (error) return <Alert severity="error">{error}</Alert>;
   if (!data) return <Typography>Failed to load analytics.</Typography>;
 
   const { carees, aggregates, alerts } = data;

@@ -1,10 +1,11 @@
-import { Delete, Mic, Stop } from '@mui/icons-material';
-import { Save } from '@mui/icons-material';
+import { Delete, Mic, Stop, Save } from '@mui/icons-material';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Grid,
   List,
   ListItem,
@@ -30,6 +31,8 @@ export default function HealthLogPage() {
   const { patientId } = useParams<{ patientId: string }>();
   const id = Number(patientId);
   const [logs, setLogs] = useState<Log[]>([]);
+  const [logsLoading, setLogsLoading] = useState(true);
+  const [logsError, setLogsError] = useState<string | null>(null);
   const [symptom, setSymptom] = useState('');
   const [severity, setSeverity] = useState<number>(5);
   const [notes, setNotes] = useState('');
@@ -38,49 +41,61 @@ export default function HealthLogPage() {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
 
-  useEffect(() => {
-    api.getHealthLogs(id).then((res) => setLogs(res as Log[]));
-  }, [id]);
-
   const loadLogs = () => {
-    api.getHealthLogs(id).then((res) => setLogs(res as Log[]));
+    setLogsLoading(true);
+    setLogsError(null);
+    api
+      .getHealthLogs(id)
+      .then((res) => setLogs(res as Log[]))
+      .catch((err) => setLogsError((err as Error).message))
+      .finally(() => setLogsLoading(false));
   };
 
+  useEffect(() => {
+    loadLogs();
+  }, [id]);
+
   const startRecording = async () => {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    let mime = 'audio/webm';
-    if (!MediaRecorder.isTypeSupported(mime)) {
-      mime = 'audio/mp4';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let mime = 'audio/webm';
       if (!MediaRecorder.isTypeSupported(mime)) {
-        mime = '';
+        mime = 'audio/mp4';
+        if (!MediaRecorder.isTypeSupported(mime)) {
+          mime = '';
+        }
       }
-    }
 
-    const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-    chunksRef.current = [];
-
-    mr.ondataavailable = (e) => {
-      if (e.data.size > 0) chunksRef.current.push(e.data);
-    };
-
-    mr.onstop = () => {
-      const blob = new Blob(chunksRef.current, { type: mr.mimeType || mime || 'audio/webm' });
-      setAudioBlob(blob);
-      setAudioUrl(URL.createObjectURL(blob));
-      stream.getTracks().forEach((t) => t.stop());
+      const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       chunksRef.current = [];
-    };
 
-    mr.onerror = () => {
-      setRecording(false);
-      stream.getTracks().forEach((t) => t.stop());
-    };
+      mr.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
 
-    mr.start();
-    setRecorder(mr);
-    setRecording(true);
+      mr.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: mr.mimeType || mime || 'audio/webm' });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach((t) => t.stop());
+        chunksRef.current = [];
+      };
+
+      mr.onerror = () => {
+        setRecording(false);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+
+      mr.start();
+      setRecorder(mr);
+      setRecording(true);
+      setSubmitError(null);
+    } catch (err) {
+      setSubmitError('Could not access microphone. Please check permissions.');
+    }
   };
 
   const stopRecording = () => {
@@ -100,6 +115,7 @@ export default function HealthLogPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setSubmitError(null);
 
     try {
       let recordingKey: string | undefined;
@@ -121,6 +137,8 @@ export default function HealthLogPage() {
       setSeverity(5);
       clearRecording();
       loadLogs();
+    } catch (err) {
+      setSubmitError((err as Error).message);
     } finally {
       setSubmitting(false);
     }
@@ -138,6 +156,11 @@ export default function HealthLogPage() {
               <Typography variant="h6" gutterBottom>
                 New entry
               </Typography>
+              {submitError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {submitError}
+                </Alert>
+              )}
               <Box component="form" onSubmit={submit} display="flex" flexDirection="column" gap={3}>
                 <TextField
                   label="Symptom"
@@ -211,25 +234,33 @@ export default function HealthLogPage() {
               <Typography variant="h6" gutterBottom>
                 Recent entries
               </Typography>
-              <List dense>
-                {logs.map((log) => (
-                  <ListItem key={log.id} divider>
-                    <ListItemText
-                      primary={`${log.symptom} (severity ${log.severity}/10)`}
-                      secondary={
-                        <>
-                          {log.notes} — {new Date(log.recorded_at).toLocaleString()}
-                          {log.recording_key && (
-                            <Box component="span" display="block" mt={1}>
-                              <audio src={api.getRecordingUrl(log.recording_key)} controls />
-                            </Box>
-                          )}
-                        </>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
+              {logsLoading ? (
+                <Box display="flex" justifyContent="center" py={4}>
+                  <CircularProgress />
+                </Box>
+              ) : logsError ? (
+                <Alert severity="error">{logsError}</Alert>
+              ) : (
+                <List dense>
+                  {logs.map((log) => (
+                    <ListItem key={log.id} divider>
+                      <ListItemText
+                        primary={`${log.symptom} (severity ${log.severity}/10)`}
+                        secondary={
+                          <>
+                            {log.notes} — {new Date(log.recorded_at).toLocaleString()}
+                            {log.recording_key && (
+                              <Box component="span" display="block" mt={1}>
+                                <audio src={api.getRecordingUrl(log.recording_key)} controls />
+                              </Box>
+                            )}
+                          </>
+                        }
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              )}
             </CardContent>
           </Card>
         </Grid>
