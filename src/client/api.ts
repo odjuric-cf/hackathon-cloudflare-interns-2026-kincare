@@ -1,0 +1,41 @@
+const API_BASE = '';
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...init
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  getActors: () => fetchJson<unknown[]>('/api/actors'),
+  getActor: (id: number) => fetchJson<unknown>(`/api/actors/${id}`),
+  getCareCircleForCarer: (carerId: number) =>
+    fetchJson<unknown[]>(`/api/carecircles/carer/${carerId}`),
+  getProfile: (patientId: number) =>
+    fetchJson<unknown>(`/api/patients/${patientId}/profile`),
+  getFingerprint: (patientId: number) =>
+    fetchJson<unknown>(`/api/patients/${patientId}/fingerprint`),
+  getReminders: (patientId: number) =>
+    fetchJson<unknown[]>(`/api/reminders/patient/${patientId}`),
+  createReminder: (body: unknown) =>
+    fetchJson('/api/reminders', { method: 'POST', body: JSON.stringify(body) }),
+  completeReminder: (id: number) =>
+    fetchJson(`/api/reminders/${id}/complete`, { method: 'POST' }),
+  getHealthLogs: (patientId: number) =>
+    fetchJson<unknown[]>(`/api/healthlogs/patient/${patientId}`),
+  createHealthLog: (body: unknown) =>
+    fetchJson('/api/healthlogs', { method: 'POST', body: JSON.stringify(body) }),
+  getEmails: (patientId: number) =>
+    fetchJson<unknown[]>(`/api/emails/patient/${patientId}`),
+  sendInboundEmail: (body: unknown) =>
+    fetchJson('/api/emails/inbound', { method: 'POST', body: JSON.stringify(body) }),
+  getSupermemory: (patientId: number) =>
+    fetchJson<unknown[]>(`/api/supermemory/patient/${patientId}`),
+  assistForm: (body: unknown) =>
+    fetchJson('/api/assistance', { method: 'POST', body: JSON.stringify(body) }),
+  exportSummary: (patientId: number, format: 'pdf' | 'json' = 'json') =>
+    fetchJson(`/api/exports/${patientId}`, { method: 'POST', body: JSON.stringify({ format }) })
+};
