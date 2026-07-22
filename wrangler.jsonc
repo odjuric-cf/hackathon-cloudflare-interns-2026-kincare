@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kincare",
-  "account_id": "99b9e0e66e0822d7d7023929f1810e91",
+  // Set CLOUDFLARE_ACCOUNT_ID in your environment or pass --account-id.
   "compatibility_date": "2025-08-03",
   "main": "./src/server/index.tsx",
   "assets": {
@@ -12,7 +12,9 @@
     {
       "binding": "DB",
       "database_name": "kincare-db",
-      "database_id": "<your-database-id>"
+      "migrations_dir": "./migrations"
+      // database_id is intentionally omitted so Wrangler auto-provisions D1 on first deploy.
+      // If you already have a database, add: "database_id": "<your-database-id>"
     }
   ],
   "r2_buckets": [
@@ -37,6 +39,12 @@
   // (with from/to/subject/text) instead of using Email Routing.
   "vars": {
     "ENVIRONMENT": "development"
+  },
+  "env": {
+    "production": {
+      "vars": {
+        "ENVIRONMENT": "production"
+      }
+    }
   }
 }
-

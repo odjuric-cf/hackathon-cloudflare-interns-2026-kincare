@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import PostalMime from 'postal-mime';
+import { HTTPException } from 'hono/http-exception';
 import type { Bindings } from './db';
 import type { ExportedHandler, ForwardableEmailMessage } from '@cloudflare/workers-types';
 import { processInboundEmail } from './email-processor';
@@ -33,6 +34,16 @@ app.route('/api/browser', browser);
 app.route('/api/exports', exportsRoute);
 
 app.get('/api/health', (c) => c.json({ ok: true }));
+
+app.onError((err, c) => {
+  if (err instanceof HTTPException) {
+    return c.json({ error: err.message || 'Request failed' }, err.status);
+  }
+  console.error(err);
+  return c.json({ error: 'Internal server error' }, 500);
+});
+
+app.notFound((c) => c.json({ error: 'Not found' }, 404));
 
 // In production, the worker serves the built React SPA through the ASSETS binding.
 // In development, Vite handles the client; this route is a fallback.
