@@ -19,8 +19,9 @@ import { api } from '../api';
 export default function ExportPage() {
   const { patientId } = useParams<{ patientId: string }>();
   const id = Number(patientId);
-  const [format, setFormat] = useState<'pdf' | 'json'>('json');
+  const [format, setFormat] = useState<'pdf' | 'json'>('pdf');
   const [summary, setSummary] = useState('');
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,9 +29,24 @@ export default function ExportPage() {
     setLoading(true);
     setError(null);
     setSummary('');
+    if (downloadUrl) {
+      URL.revokeObjectURL(downloadUrl);
+      setDownloadUrl(null);
+    }
     try {
-      const res = (await api.exportSummary(id, format)) as { summary: string; key: string };
-      setSummary(res.summary);
+      if (format === 'pdf') {
+        const blob = await api.exportSummaryPdf(id);
+        const url = URL.createObjectURL(blob);
+        setDownloadUrl(url);
+        setSummary('PDF ready. Use the download button below.');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kincare-${id}-summary.pdf`;
+        a.click();
+      } else {
+        const res = (await api.exportSummary(id, 'json')) as { summary: string; key: string };
+        setSummary(res.summary);
+      }
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -74,6 +90,11 @@ export default function ExportPage() {
             >
               {loading ? 'Generating...' : 'Generate'}
             </Button>
+            {downloadUrl && (
+              <Button component="a" href={downloadUrl} download={`kincare-${id}-summary.pdf`} variant="outlined">
+                Download PDF again
+              </Button>
+            )}
           </Box>
           {summary && (
             <Box

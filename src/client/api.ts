@@ -81,5 +81,13 @@ export const api = {
   assistForm: (body: unknown) =>
     fetchJson('/api/assistance', { method: 'POST', body: JSON.stringify(body) }),
   exportSummary: (patientId: number, format: 'pdf' | 'json' = 'json') =>
-    fetchJson(`/api/exports/${patientId}`, { method: 'POST', body: JSON.stringify({ format }) })
+    fetchJson(`/api/exports/${patientId}`, { method: 'POST', body: JSON.stringify({ format }) }),
+  exportSummaryPdf: async (patientId: number) => {
+    const res = await fetchRaw(`/api/exports/${patientId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'pdf' })
+    });
+    return res.blob();
+  }
 };

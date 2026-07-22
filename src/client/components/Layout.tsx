@@ -23,24 +23,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar position="static" elevation={0}>
-        <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
+      <AppBar position="static" elevation={0} sx={{ bgcolor: 'primary.main' }}>
+        <Toolbar sx={{ minHeight: 72, gap: 1 }}>
+          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 700, fontSize: '1.35rem' }}>
             KinCare
           </Typography>
           {!onLogin && actor && (
             <>
               {actor.role === 'carer' && (
-                <IconButton color="inherit" component={Link} to="/" aria-label="Dashboard">
-                  <Home />
+                <IconButton color="inherit" component={Link} to="/" aria-label="Dashboard" size="large">
+                  <Home fontSize="large" />
                 </IconButton>
               )}
-              <IconButton color="inherit" component={Link} to="/email" aria-label="Email demo">
-                <Mail />
+              <IconButton color="inherit" component={Link} to="/email" aria-label="Email demo" size="large">
+                <Mail fontSize="large" />
               </IconButton>
               {actor.role === 'carer' ? (
-                <IconButton color="inherit" component={Link} to="/patient/2" aria-label="Patient view">
-                  <LocalHospital />
+                <IconButton color="inherit" component={Link} to="/patient/2" aria-label="Patient view" size="large">
+                  <LocalHospital fontSize="large" />
                 </IconButton>
               ) : (
                 <IconButton
@@ -48,23 +48,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   component={Link}
                   to={`/patient/${actor.id}`}
                   aria-label="My view"
+                  size="large"
                 >
-                  <Person />
+                  <Person fontSize="large" />
                 </IconButton>
               )}
               <Box sx={{ ml: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant="body2" sx={{ textTransform: 'capitalize' }}>
+                <Typography variant="body1" sx={{ textTransform: 'capitalize', fontWeight: 600 }}>
                   {actor.name} ({actor.role})
                 </Typography>
-                <IconButton color="inherit" onClick={handleLogout} aria-label="Switch actor">
-                  <Logout />
+                <IconButton color="inherit" onClick={handleLogout} aria-label="Switch actor" size="large">
+                  <Logout fontSize="large" />
                 </IconButton>
               </Box>
             </>
           )}
         </Toolbar>
       </AppBar>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="md" sx={{ py: 4 }}>
         {children}
       </Container>
     </Box>
