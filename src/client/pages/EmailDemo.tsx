@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -26,13 +27,15 @@ export default function EmailDemo() {
     suspicious: boolean;
     facts_extracted: number;
     appointment_created: boolean;
-    error?: string;
   } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
+    setResult(null);
     try {
       const res = (await api.sendInboundEmail({
         patient_id: Number(patientId),
@@ -46,12 +49,7 @@ export default function EmailDemo() {
       };
       setResult(res);
     } catch (err) {
-      setResult({
-        suspicious: true,
-        facts_extracted: 0,
-        appointment_created: false,
-        error: (err as Error).message
-      });
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -68,6 +66,9 @@ export default function EmailDemo() {
       <Card sx={{ mt: 3 }}>
         <CardContent>
           <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={3}>
+            {error && (
+              <Alert severity="error">{error}</Alert>
+            )}
             <FormControl fullWidth>
               <InputLabel id="patient-label">Patient</InputLabel>
               <Select
@@ -95,32 +96,26 @@ export default function EmailDemo() {
               type="submit"
               variant="contained"
               size="large"
-              startIcon={<Send />}
+              startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Send />}
               disabled={loading}
             >
-              Analyze email
+              {loading ? 'Analyzing...' : 'Analyze email'}
             </Button>
           </Box>
         </CardContent>
       </Card>
 
       {result && (
-        <Alert severity={result.error ? 'error' : result.suspicious ? 'warning' : 'success'} sx={{ mt: 3 }}>
-          {result.error ? (
-            <Typography variant="body2">{result.error}</Typography>
-          ) : (
-            <>
-              <Typography variant="subtitle2">
-                Suspicious: {result.suspicious ? 'Yes' : 'No'}
-              </Typography>
-              <Typography variant="body2">
-                Facts extracted: {result.facts_extracted}
-              </Typography>
-              <Typography variant="body2">
-                Appointment created: {result.appointment_created ? 'Yes' : 'No'}
-              </Typography>
-            </>
-          )}
+        <Alert severity={result.suspicious ? 'warning' : 'success'} sx={{ mt: 3 }}>
+          <Typography variant="subtitle2">
+            Suspicious: {result.suspicious ? 'Yes' : 'No'}
+          </Typography>
+          <Typography variant="body2">
+            Facts extracted: {result.facts_extracted}
+          </Typography>
+          <Typography variant="body2">
+            Appointment created: {result.appointment_created ? 'Yes' : 'No'}
+          </Typography>
         </Alert>
       )}
     </Box>

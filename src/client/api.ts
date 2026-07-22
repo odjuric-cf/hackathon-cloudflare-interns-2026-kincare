@@ -15,12 +15,23 @@ function authHeaders(): HeadersInit {
   return actorId ? { 'X-Actor-Id': String(actorId) } : {};
 }
 
+async function getErrorMessage(res: Response): Promise<string> {
+  let message = `${res.status} ${res.statusText}`;
+  try {
+    const body = (await res.json()) as { error?: string; message?: string };
+    message = body.error || body.message || message;
+  } catch {
+    // keep default status message
+  }
+  return message;
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { ...authHeaders(), 'Content-Type': 'application/json', ...init?.headers },
     ...init
   });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  if (!res.ok) throw new Error(await getErrorMessage(res));
   return res.json() as Promise<T>;
 }
 
@@ -29,7 +40,7 @@ async function fetchRaw(path: string, init?: RequestInit): Promise<Response> {
     headers: { ...authHeaders(), ...init?.headers },
     ...init
   });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  if (!res.ok) throw new Error(await getErrorMessage(res));
   return res;
 }
 

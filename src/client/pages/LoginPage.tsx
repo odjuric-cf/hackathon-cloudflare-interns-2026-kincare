@@ -1,9 +1,11 @@
 import {
+  Alert,
   Avatar,
   Box,
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   Grid,
   Typography
@@ -18,12 +20,17 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [actors, setActors] = useState<Actor[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.getActors().then((rows) => {
-      setActors((rows as Actor[]).sort((a, b) => a.name.localeCompare(b.name)));
-      setLoading(false);
-    });
+    setLoading(true);
+    api
+      .getActors()
+      .then((rows) => {
+        setActors((rows as Actor[]).sort((a, b) => a.name.localeCompare(b.name)));
+      })
+      .catch((err) => setError((err as Error).message))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -39,7 +46,13 @@ export default function LoginPage() {
     else navigate(`/patient/${selected.id}`);
   };
 
-  if (loading) return <Typography sx={{ p: 4 }}>Loading actors...</Typography>;
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Container maxWidth="sm" sx={{ py: 8 }}>
@@ -49,6 +62,11 @@ export default function LoginPage() {
       <Typography variant="body1" align="center" color="text.secondary" gutterBottom>
         Choose who you are today
       </Typography>
+      {error && (
+        <Alert severity="error" sx={{ mt: 2 }}>
+          {error}
+        </Alert>
+      )}
       <Grid container spacing={2} sx={{ mt: 4 }}>
         {actors.map((a) => (
           <Grid item xs={12} key={a.id}>
