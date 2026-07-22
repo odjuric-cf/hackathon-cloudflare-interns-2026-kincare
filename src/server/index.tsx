@@ -1,6 +1,9 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import PostalMime from 'postal-mime';
 import type { Bindings } from './db';
+import type { ExportedHandler, ForwardableEmailMessage } from '@cloudflare/workers-types';
+import { processInboundEmail } from './email-processor';
 import actors from './routes/actors';
 import carecircles from './routes/carecircles';
 import patients from './routes/patients';
@@ -59,4 +62,24 @@ app.get('*', async (c) => {
 </html>`);
 });
 
-export default app;
+async function handleEmail(message: ForwardableEmailMessage, env: Bindings) {
+  try {
+    const parsed = await PostalMime.parse(message.raw);
+    const sender = parsed.from?.address ?? message.from;
+    const recipient = parsed.to?.[0]?.address ?? message.to;
+    const subject = parsed.subject ?? message.headers.get('subject') ?? '';
+    const body = parsed.text ?? '';
+
+    await processInboundEmail(env, {
+      sender,
+      recipient,
+      subject,
+      body
+    });
+  } catch (err) {
+    console.error('[email] routing handler error:', err);
+    message.setReject((err as Error).message);
+  }
+}
+
+export default { fetch: app.fetch, email: handleEmail } satisfies ExportedHandler<Bindings>;

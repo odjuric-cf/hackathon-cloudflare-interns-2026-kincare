@@ -28,6 +28,13 @@
   "ai": {
     "binding": "AI"
   },
+  // Cloudflare Email Routing wiring (https://developers.cloudflare.com/email-service/):
+  // 1. Add a custom domain to Email Routing in the Cloudflare dashboard and verify it.
+  // 2. Create an address rule (or catch-all) with action "Send to a Worker" and select the "kincare" Worker.
+  // 3. The Worker entrypoint (src/server/index.tsx) exports an `email` handler that parses the incoming MIME
+  //    message with postal-mime, looks up the recipient patient by email, and stores the result in D1.
+  // For local demos you can also POST to /api/emails/inbound (with patient_id) or /api/emails/receive
+  // (with from/to/subject/text) instead of using Email Routing.
   "vars": {
     "ENVIRONMENT": "development"
   }
