@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kincare",
   // Set CLOUDFLARE_ACCOUNT_ID in your environment or pass --account-id.
-  "account_id": "677d29b3fee9376f52ee0d398090544c",
+  "account_id": "db7a3e84b436e925e2007195d7ba9cc9",
   "compatibility_date": "2025-08-03",
   "main": "./src/server/index.tsx",
   "assets": {
@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "kincare-db",
-      "database_id": "048899c5-a7f1-4ce8-a171-bcada0463882",
+      "database_id": "faaee6b2-a5a1-419f-8272-314f1706efbe",
       "migrations_dir": "./migrations"
     }
   ],
