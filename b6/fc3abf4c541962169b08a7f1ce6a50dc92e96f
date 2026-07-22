@@ -1,0 +1,19 @@
+wrangler.jsonc
+  s_2cc04eeb4d8556::t_9dec94ecdb70c1 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "b6fc3abf4c541962169b08a7f1ce6a50dc92e96f",
+  "prompts": {},
+  "sessions": {
+    "s_2cc04eeb4d8556": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_074f77b52ffeE8AAWYYWVJb35D",
+        "model": "grok-4.5"
+      },
+      "human_author": "oscardjuric <odjuric@cloudflare.com>"
+    }
+  }
+}
