@@ -15,6 +15,7 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
+import BackButton from '../components/BackButton';
 
 export default function ExportPage() {
   const { patientId } = useParams<{ patientId: string }>();
@@ -56,6 +57,7 @@ export default function ExportPage() {
 
   return (
     <Box>
+      <BackButton label="Back" />
       <Typography variant="h1" gutterBottom>
         Export health summary
       </Typography>

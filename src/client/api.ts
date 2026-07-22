@@ -89,5 +89,9 @@ export const api = {
       body: JSON.stringify({ format: 'pdf' })
     });
     return res.blob();
-  }
+  },
+  chat: (body: {
+    messages: { role: 'user' | 'assistant'; content: string }[];
+    patient_id?: number;
+  }) => fetchJson<{ reply: string }>('/api/chat', { method: 'POST', body: JSON.stringify(body) })
 };

@@ -17,6 +17,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
+import BackButton from '../components/BackButton';
 
 interface Log {
   id: number;
@@ -146,6 +147,7 @@ export default function HealthLogPage() {
 
   return (
     <Box>
+      <BackButton label="Back" />
       <Typography variant="h1" gutterBottom>
         Health log
       </Typography>

@@ -29,6 +29,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { createAppTheme, type FontSizePref } from '../theme';
 import { ThemeProvider } from '@mui/material/styles';
+import BackButton from '../components/BackButton';
 
 interface Reminder {
   id: number;
@@ -162,6 +163,7 @@ export default function PatientView() {
   return (
     <ThemeProvider theme={patientTheme}>
       <Box>
+        <BackButton label="Back" />
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }} mb={1}>
           <Typography variant="h1">{profile.name}</Typography>
           <Chip label={profile.tier} color="primary" />
