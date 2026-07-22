@@ -20,6 +20,8 @@ export const api = {
   getActor: (id: number) => fetchJson<unknown>(`/api/actors/${id}`),
   getCareCircleForCarer: (carerId: number) =>
     fetchJson<unknown[]>(`/api/carecircles/carer/${carerId}`),
+  getCarerAnalytics: (carerId: number) =>
+    fetchJson<unknown>(`/api/carecircles/carer/${carerId}/analytics`),
   getProfile: (patientId: number) =>
     fetchJson<unknown>(`/api/patients/${patientId}/profile`),
   getFingerprint: (patientId: number) =>
