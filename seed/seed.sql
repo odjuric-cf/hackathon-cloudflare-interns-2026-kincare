@@ -1,12 +1,13 @@
--- Seed data for KinCare demo
+-- Seed data for KinCare demo. Run with `pnpm db:seed`.
+-- This script deletes existing demo rows and re-inserts them, so it is safe to run repeatedly.
 
 DELETE FROM exports;
 DELETE FROM assistance_sessions;
-DELETE FROM supermemory_facts;
 DELETE FROM health_logs;
-DELETE FROM emails;
-DELETE FROM appointments;
+DELETE FROM supermemory_facts;
 DELETE FROM reminders;
+DELETE FROM appointments;
+DELETE FROM emails;
 DELETE FROM patient_profiles;
 DELETE FROM care_circles;
 DELETE FROM actors;
