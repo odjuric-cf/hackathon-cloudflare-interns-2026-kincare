@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
-import { summarizeHealth } from '../ai/mock';
+import { summarizeHealth } from '../ai';
 
 const exportsRoute = new Hono<{ Bindings: Bindings }>();
 

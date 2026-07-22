@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
-import { assistForm } from '../ai/mock';
+import { assistForm } from '../ai';
 
 const assistance = new Hono<{ Bindings: Bindings }>();
 
@@ -15,7 +15,8 @@ assistance.post('/', async (c) => {
   const generated = await assistForm(
     c.env,
     (facts.results ?? []).map((f) => f.fact_value),
-    body.form_name
+    body.form_name,
+    body.transcript
   );
 
   await c.env.DB

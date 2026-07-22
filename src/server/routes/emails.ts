@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../db';
-import { analyzeEmail } from '../ai/mock';
+import { analyzeEmail } from '../ai';
 
 const emails = new Hono<{ Bindings: Bindings }>();
 
