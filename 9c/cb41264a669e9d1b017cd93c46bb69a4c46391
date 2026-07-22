@@ -1,0 +1,35 @@
+package.json
+  s_bd8f73821928ed::t_e997962da94a61 21
+vite.config.ts
+  s_bd8f73821928ed::t_0c768e3b645b33 6
+wrangler.jsonc
+  s_bd8f73821928ed::t_d9616b796b4afe 31-37
+src/server/email-processor.ts
+  s_bd8f73821928ed::t_f51fb8f4af40c6 1-127
+src/server/routes/emails.ts
+  s_bd8f73821928ed::t_b3c0c588045e56 3-4,25-29,32-34,37-50,52-61,63-68,70-73
+src/client/pages/EmailDemo.tsx
+  s_bd8f73821928ed::t_d9031bb5716bc3 1,8-9,12-14,20,23-32,47-65,82,143-147,155,163-206
+  s_bd8f73821928ed::t_b710fbe88e1d69 207
+src/server/index.tsx
+  s_bd8f73821928ed::t_8e48aa53a35bdf 3,5-6
+  s_bd8f73821928ed::t_63d2e6b3d7df43 65-85
+pnpm-lock.yaml
+  s_bd8f73821928ed::t_57de6e1d1a19bc 13,16,22,25,29-31,56,157,161,170,177,183,189,195,201,207,1156-1158,1378,1383,1387,1391,1416,1418,1423,1425-1426,1428,1449,1451,1454,1456,1467,1475,1547,1549,1579,1582,1605,1608,1610,1832,1835,1840,1844,1857-1858,1870,1880-1881,1883,1887,1895-1896,2037,2039-2041,2089,2092-2093,2291-2292
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "9ccb41264a669e9d1b017cd93c46bb69a4c46391",
+  "prompts": {},
+  "sessions": {
+    "s_bd8f73821928ed": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_07517b6f9ffeNAEMkTv6XKdNBo",
+        "model": "@cf/moonshotai/kimi-k2.7-code"
+      },
+      "human_author": "oscardjuric <odjuric@cloudflare.com>"
+    }
+  }
+}
